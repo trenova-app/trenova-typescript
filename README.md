@@ -39,5 +39,13 @@ Run `npm ci && npm test` with Python 3.12 and Node 24.
 The tests use a local HTTP fixture with a dummy credential. Generated operations and models
 come from Trenova's OpenAPI contracts. Update those contracts before regenerating the client.
 
-Use Conventional Commits. Release Please proposes the next version and changelog in a pull
+Use Conventional Commits. Once enabled, Release Please proposes the next version and changelog in a pull
 request. Merging that PR creates a GitHub release with a downloadable package.
+
+### Maintainer setup
+
+Configure the repository secret `SDK_RELEASE_TOKEN` with write access to contents,
+pull requests and issues for this repository. Alternatively, if GitHub Actions is
+allowed to create pull requests, set the repository variable `SDK_USE_GITHUB_TOKEN`
+to `true`. Run **SDK release** on main after configuration. Verification runs even
+when release credentials are absent.

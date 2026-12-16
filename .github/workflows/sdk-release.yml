@@ -59,10 +59,21 @@ jobs:
     outputs:
       tag: ${{ steps.attach.outputs.tag }}
     steps:
+      - name: Check release credentials
+        id: credentials
+        if: github.ref == 'refs/heads/main'
+        env:
+          ENABLED: ${{ secrets.SDK_RELEASE_TOKEN != '' || vars.SDK_USE_GITHUB_TOKEN == 'true' }}
+        run: |
+          echo "enabled=$ENABLED" >> "$GITHUB_OUTPUT"
+          if [[ "$ENABLED" != true ]]; then
+            echo "::notice::Release PRs are disabled until release credentials are configured."
+          fi
       - uses: googleapis/release-please-action@v4
         id: release
-        if: github.ref == 'refs/heads/main'
+        if: steps.credentials.outputs.enabled == 'true'
         with:
+          token: ${{ secrets.SDK_RELEASE_TOKEN || github.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
       - uses: actions/download-artifact@v4
