@@ -1,0 +1,29 @@
+{
+  "name": "@trenova/sdk",
+  "version": "0.1.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/trenova-app/trenova-typescript.git"
+  },
+  "engines": {
+    "node": ">=20.3"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build",
+    "test": "npm run build && python3 tests/smoke.py"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

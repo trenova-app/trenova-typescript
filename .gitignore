@@ -1,0 +1,12 @@
+node_modules/
+bin/
+obj/
+dist/
+build/
+*.egg-info/
+__pycache__/
+.venv/
+.env
+*.tgz
+*.nupkg
+artifacts/
