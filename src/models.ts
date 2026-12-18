@@ -586,6 +586,29 @@ export const UnitStatus = {
 } as const;
 export type UnitStatus = typeof UnitStatus[keyof typeof UnitStatus];
 
+export const ShipmentAccessorialMethod = {
+  Flat: "Flat",
+  PerUnit: "PerUnit",
+  Percentage: "Percentage",
+} as const;
+export type ShipmentAccessorialMethod = typeof ShipmentAccessorialMethod[keyof typeof ShipmentAccessorialMethod];
+
+export const FormulaVersionLabel = {
+  Stable: "Stable",
+  Production: "Production",
+  Draft: "Draft",
+  Testing: "Testing",
+  Deprecated: "Deprecated",
+} as const;
+export type FormulaVersionLabel = typeof FormulaVersionLabel[keyof typeof FormulaVersionLabel];
+
+export const ShipmentBolMode = {
+  Off: "Off",
+  Warn: "Warn",
+  Block: "Block",
+} as const;
+export type ShipmentBolMode = typeof ShipmentBolMode[keyof typeof ShipmentBolMode];
+
 export const ShipmentLifecycleStatus = {
   Draft: "Draft",
   Open: "Open",
@@ -768,6 +791,15 @@ export const ShipmentStopHandling = {
   Drop: "Drop",
 } as const;
 export type ShipmentStopHandling = typeof ShipmentStopHandling[keyof typeof ShipmentStopHandling];
+
+export const ShipmentAccessorialUnit = {
+  Mile: "Mile",
+  Kilometer: "Kilometer",
+  Hour: "Hour",
+  Day: "Day",
+  Stop: "Stop",
+} as const;
+export type ShipmentAccessorialUnit = typeof ShipmentAccessorialUnit[keyof typeof ShipmentAccessorialUnit];
 
 export const ShipmentRatingStatus = {
   Unrated: "Unrated",
@@ -2588,12 +2620,17 @@ export interface ListFleetCodesQuery {
   aggregateFilters?: string;
 }
 
+export interface Money {
+  amount: string;
+  currency: CurrencyCode;
+}
+
 export interface FleetCode {
   id: string;
   code: string;
   description: string;
   managerId: string;
-  revenueGoalCents: number | null;
+  revenueGoal: Money | null;
   deadheadGoalBps: number | null;
   color: string;
   status: RecordStatus;
@@ -2620,7 +2657,7 @@ export interface FleetCodeDraft {
   code: string;
   description: string;
   managerId: string;
-  revenueGoalCents: number | null;
+  revenueGoal: Money | null;
   deadheadGoalBps: number | null;
   color: string;
   status: RecordStatus;
@@ -2644,7 +2681,7 @@ export interface FleetCodeReplacement {
   code: string;
   description: string;
   managerId: string;
-  revenueGoalCents: number | null;
+  revenueGoal: Money | null;
   deadheadGoalBps: number | null;
   color: string;
   status: RecordStatus;
@@ -3132,6 +3169,121 @@ export interface TrailerChange {
 
 export interface TrailerChanges {
   changes: Array<TrailerChange>;
+}
+
+export interface ListAccessorialChargesQuery {
+  query?: string;
+  limit?: number;
+  count?: boolean;
+  after?: string;
+  sort?: string;
+  fieldFilters?: string;
+  filterGroups?: string;
+  aggregateFilters?: string;
+}
+
+export interface AccessorialCharge {
+  id: string;
+  code: string;
+  description: string;
+  status: RecordStatus;
+  method: ShipmentAccessorialMethod;
+  rateUnit: "" | "Mile" | "Kilometer" | "Hour" | "Day" | "Stop";
+  rate: string;
+  currency: "" | "CAD" | "EUR" | "GBP" | "MXN" | "TWD" | "USD";
+  version: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface CursorAccessorialChargePage {
+  totalCount?: number;
+  endCursor: string;
+  offset: number;
+  previousCursor: string;
+  results: Array<AccessorialCharge>;
+  count?: number;
+  totalCountExact?: boolean;
+  fuzzy?: boolean;
+  hasNextPage: boolean;
+  next: string;
+  previous: string;
+}
+
+export interface AccessorialChargeDraft {
+  code: string;
+  description: string;
+  status: RecordStatus;
+  method: ShipmentAccessorialMethod;
+  rateUnit: "" | "Mile" | "Kilometer" | "Hour" | "Day" | "Stop";
+  rate: string;
+  currency: "" | "CAD" | "EUR" | "GBP" | "MXN" | "TWD" | "USD";
+}
+
+export interface ListAccessorialChargeFacetsQuery {
+  fields: string;
+  query?: string;
+  fieldFilters?: string;
+  filterGroups?: string;
+}
+
+export interface ListAccessorialChargeOptionsQuery {
+  currency?: CurrencyCode;
+  query?: string;
+  limit?: number;
+  after?: string;
+  ids?: string;
+}
+
+export interface AccessorialChargeOption {
+  id: string;
+  label: string;
+  description: string;
+  method: ShipmentAccessorialMethod;
+  rateUnit: "" | "Mile" | "Kilometer" | "Hour" | "Day" | "Stop";
+  rate: string;
+  currency: "" | "CAD" | "EUR" | "GBP" | "MXN" | "TWD" | "USD";
+}
+
+export interface CursorAccessorialChargeOptionPage {
+  endCursor: string;
+  offset: number;
+  previousCursor: string;
+  results: Array<AccessorialChargeOption>;
+  fuzzy?: boolean;
+  hasNextPage: boolean;
+  next: string;
+  previous: string;
+}
+
+export interface AccessorialChargeReplacement {
+  code: string;
+  description: string;
+  status: RecordStatus;
+  method: ShipmentAccessorialMethod;
+  rateUnit: "" | "Mile" | "Kilometer" | "Hour" | "Day" | "Stop";
+  rate: string;
+  currency: "" | "CAD" | "EUR" | "GBP" | "MXN" | "TWD" | "USD";
+  version: number;
+}
+
+export interface AccessorialChargePatch {
+  version: number;
+  code?: string;
+  description?: string;
+  status?: RecordStatus;
+}
+
+export interface AccessorialChargeChange {
+  accessorialChargeId: string;
+  version?: number;
+  code?: string;
+  description?: string;
+  status?: RecordStatus;
+}
+
+export interface AccessorialChargeChanges {
+  changes: Array<AccessorialChargeChange>;
 }
 
 export interface ListServiceTypesQuery {
@@ -3882,6 +4034,31 @@ export interface RatingEntryVersions {
   hasNextPage: boolean;
 }
 
+export interface FormulaCoverage {
+  reached: number;
+  total: number;
+}
+
+export interface FormulaTraceEvent {
+  kind: "bind" | "assign" | "branch" | "arm" | "loop" | "iteration" | "charge" | "dropped" | "note" | "review" | "refusal" | "lookup" | "choice" | "truncated";
+  display?: string;
+  name?: string;
+  label?: string;
+  code?: string | null;
+  text?: string;
+  message?: string;
+  iterations?: number;
+  index?: number;
+  arm?: number;
+  lookup?: number;
+  taken?: number | null;
+  chosen?: string | null;
+  value?: unknown;
+  limit?: unknown;
+  range?: unknown;
+  subtotal?: unknown;
+}
+
 export interface RatingReference {
   kind: "Library" | "Matrix";
   code: string;
@@ -3940,17 +4117,17 @@ export interface FormulaTestResult {
   message: string;
 }
 
-export interface Money {
-  amount: string;
-  currency: CurrencyCode;
-}
-
 export interface FormulaPreviewLine {
   label: string;
   amount: Money;
 }
 
 export interface FormulaPreview {
+  coverage?: FormulaCoverage;
+  trace?: Array<FormulaTraceEvent>;
+  choices?: Array<Record<string, unknown>>;
+  lookups?: Array<Record<string, unknown>>;
+  scaffold?: string;
   references?: Array<RatingReference>;
   valid: boolean;
   passed: boolean;
@@ -4016,6 +4193,11 @@ export interface ListFormulaTemplatesQuery {
   aggregateFilters?: string;
 }
 
+export interface FormulaActivation {
+  revision: number;
+  effectiveAt: number;
+}
+
 export interface FormulaTemplateSummary {
   id: string;
   name: string;
@@ -4025,6 +4207,14 @@ export interface FormulaTemplateSummary {
   distanceUnit: "mi" | "km";
   weightUnit: "lb" | "kg";
   status: "Draft" | "InReview" | "Active";
+  archived?: boolean;
+  sourceTemplateId?: string;
+  sourceRevision?: number;
+  sourceVersion?: number;
+  billingRevision?: number;
+  scheduledRevision?: number;
+  scheduledAt?: number;
+  laterActivations?: Array<FormulaActivation>;
   revision: number;
   activeRevision: number;
   version: number;
@@ -4062,6 +4252,14 @@ export interface FormulaTemplate {
   distanceUnit: "mi" | "km";
   weightUnit: "lb" | "kg";
   status: "Draft" | "InReview" | "Active";
+  archived?: boolean;
+  sourceTemplateId?: string;
+  sourceRevision?: number;
+  sourceVersion?: number;
+  billingRevision?: number;
+  scheduledRevision?: number;
+  scheduledAt?: number;
+  laterActivations?: Array<FormulaActivation>;
   revision: number;
   activeRevision: number;
   version: number;
@@ -4076,6 +4274,8 @@ export interface FormulaTemplate {
   approvedById: string | null;
   approvedAt: number | null;
   reviewComment: string;
+  reviewerId?: string;
+  submissionNote?: string;
 }
 
 export interface ListFormulaTemplateVersionsQuery {
@@ -4098,6 +4298,9 @@ export interface FormulaTemplateRevision {
   approvedById: string;
   approvedAt: number;
   reviewComment: string;
+  reviewerId?: string;
+  submissionNote?: string;
+  labels?: Array<FormulaVersionLabel>;
 }
 
 export interface FormulaTemplateVersions {
@@ -4126,7 +4329,48 @@ export interface FormulaReferences {
   items: Array<FormulaReferencesItemsItem>;
 }
 
+export interface FormulaHoliday {
+  date: string;
+  name: string;
+}
+
+export interface FormulaAccessorial {
+  code: string;
+  quantity: number;
+}
+
+export interface FormulaCommodity {
+  name: string;
+  weight: string;
+  pieces: number;
+  length?: string;
+  width?: string;
+  height?: string;
+  freightClass?: "Class50" | "Class55" | "Class60" | "Class65" | "Class70" | "Class77_5" | "Class85" | "Class92_5" | "Class100" | "Class110" | "Class125" | "Class150" | "Class175" | "Class200" | "Class250" | "Class300" | "Class400" | "Class500";
+  hazmat: boolean;
+  stackable: boolean;
+}
+
+export interface FormulaSupplement {
+  fuelPrice?: string;
+  fuelPriceDate?: string;
+  fuelIndex?: string;
+  originZones?: Array<string>;
+  destinationZones?: Array<string>;
+  holidays?: Array<FormulaHoliday>;
+  mode?: "Sell" | "Buy";
+  sellTotal?: string;
+  accessorials?: Array<FormulaAccessorial>;
+  commodities?: Array<FormulaCommodity>;
+}
+
 export interface FormulaPreviewRequest {
+  sampleDate?: string;
+  supplement?: FormulaSupplement;
+  shipmentId?: string;
+  shipmentVersion?: number;
+  trace?: boolean;
+  testName?: string;
   savedId?: string;
   savedVersion?: number;
   source: string;
@@ -4139,11 +4383,67 @@ export interface FormulaPreviewRequest {
   inputs?: Array<FormulaInput>;
 }
 
+export interface FormulaBacktestRow {
+  shipmentId: string;
+  proNumber: string;
+  revision: number;
+  adjusted: boolean;
+  current: Money;
+  candidate: Money | null;
+  delta: Money | null;
+  reason: string;
+  refused: boolean;
+  lines: Array<FormulaPreviewLine>;
+  distance: string;
+  weight: string;
+}
+
+export interface FormulaBacktest {
+  results: Array<FormulaBacktestRow>;
+  checked: number;
+  truncated: boolean;
+  rated: number;
+  increased: number;
+  decreased: number;
+  current: Money;
+  candidate: Money;
+  delta: Money;
+}
+
+export interface FormulaBacktestRequest {
+  source?: string;
+  revision?: number;
+  savedVersion?: number;
+  country?: "US" | "CA" | "MX" | "DE" | "FR" | "ES" | "TW";
+  currency?: CurrencyCode;
+  distanceUnit?: "mi" | "km";
+  weightUnit?: "lb" | "kg";
+  limit: number;
+}
+
 export interface FormulaEvaluation {
+  shipmentId?: string;
+  shipmentVersion?: number;
+  supplement?: FormulaSupplement;
   revision: number;
   distance: string;
   weight?: string;
   inputs?: Array<FormulaInput>;
+}
+
+export interface ShipmentWeight {
+  value: string;
+  unit: WeightUnit;
+}
+
+export interface ShipmentControl {
+  id?: string;
+  duplicateBolCheck: ShipmentBolMode;
+  maxFreightWeight: ShipmentWeight | null;
+  autoCancelEnabled: boolean;
+  autoCancelAfterDays: number;
+  version: number;
+  updatedAt?: number;
 }
 
 export interface ListShipmentsQuery {
@@ -4240,11 +4540,6 @@ export interface ShipmentJurisdictionDistance {
   distanceProfileId?: string;
 }
 
-export interface ShipmentWeight {
-  value: string;
-  unit: WeightUnit;
-}
-
 export interface ShipmentTemperature {
   value: string;
   unit: TemperatureUnit;
@@ -4280,6 +4575,7 @@ export interface ShipmentStop {
 
 export interface ShipmentMove {
   id: string;
+  number: string;
   version: number;
   distanceSource?: string;
   distanceProvider?: string;
@@ -4300,6 +4596,15 @@ export interface ShipmentMove {
   billingDistance: ShipmentDistance | null;
   fuelDistance: ShipmentDistance | null;
   stops: Array<ShipmentStop>;
+}
+
+export interface ShipmentAccessorial {
+  code: string;
+  description: string;
+  method: ShipmentAccessorialMethod;
+  rate: string;
+  quantity?: string;
+  rateUnit?: ShipmentAccessorialUnit;
 }
 
 export interface ShipmentLength {
@@ -4375,7 +4680,8 @@ export interface ShipmentRating {
 
 export interface ShipmentCancellation {
   previousStatus: ShipmentLifecycleStatus;
-  canceledBy: string;
+  canceledBy?: string;
+  canceledBySystem?: string;
   canceledAt: number;
   reason: string;
 }
@@ -4435,6 +4741,7 @@ export interface Shipment {
   billingTransferStatus: ShipmentBillingTransferStatus;
   operatingContext: ShipmentOperatingContext;
   moves: Array<ShipmentMove>;
+  accessorials: Array<ShipmentAccessorial>;
   freight: ShipmentFreight;
   charges: ShipmentCharges | null;
   rating: ShipmentRating;
@@ -4444,6 +4751,7 @@ export interface Shipment {
   transferredToBillingAt: number | null;
   markedReadyToBillAt: number | null;
   billedAt: number | null;
+  reinstatedAt: number | null;
   statusChangedAt: number;
   requirements: ShipmentRequirements;
 }
@@ -4510,9 +4818,9 @@ export interface ShipmentFreightInput {
 }
 
 export interface ShipmentDraft {
-  serviceTypeId?: string | null;
+  serviceTypeId: string;
   shipmentTypeId?: string | null;
-  customerId?: string | null;
+  customerId: string;
   billToCustomerId?: string | null;
   tractorTypeId?: string | null;
   trailerTypeId?: string | null;
@@ -4523,7 +4831,8 @@ export interface ShipmentDraft {
   reference?: string;
   freightTerms?: ShipmentFreightTerms;
   operatingContext?: ShipmentOperatingDefaults;
-  moves?: Array<ShipmentMoveInput>;
+  moves: Array<ShipmentMoveInput>;
+  accessorials?: Array<ShipmentAccessorial>;
   freight?: ShipmentFreightInput;
 }
 
@@ -4535,6 +4844,8 @@ export interface CheckShipmentBolQuery {
 
 export interface ShipmentBolCheck {
   proNumber: string | null;
+  shipmentId: string | null;
+  mode: ShipmentBolMode;
 }
 
 export interface ShipmentDefaultsResponse {
@@ -4576,6 +4887,7 @@ export interface ShipmentDefaultsResponse {
   billingTransferStatus: ShipmentBillingTransferStatus;
   operatingContext: ShipmentOperatingContext;
   moves: Array<ShipmentMove>;
+  accessorials: Array<ShipmentAccessorial>;
   freight: ShipmentFreight;
   charges: ShipmentCharges | null;
   rating: ShipmentRating;
@@ -4585,6 +4897,7 @@ export interface ShipmentDefaultsResponse {
   transferredToBillingAt: number | null;
   markedReadyToBillAt: number | null;
   billedAt: number | null;
+  reinstatedAt: number | null;
   statusChangedAt: number;
   requirements: ShipmentRequirements;
 }
@@ -4597,9 +4910,9 @@ export interface ListShipmentFacetsQuery {
 }
 
 export interface ShipmentReplacement {
-  serviceTypeId?: string | null;
+  serviceTypeId: string;
   shipmentTypeId?: string | null;
-  customerId?: string | null;
+  customerId: string;
   billToCustomerId?: string | null;
   tractorTypeId?: string | null;
   trailerTypeId?: string | null;
@@ -4612,6 +4925,7 @@ export interface ShipmentReplacement {
   freightTerms?: ShipmentFreightTerms;
   operatingContext?: ShipmentOperatingDefaults;
   moves?: Array<ShipmentMoveInput>;
+  accessorials?: Array<ShipmentAccessorial>;
   freight?: ShipmentFreightInput;
 }
 
@@ -4632,6 +4946,26 @@ export interface ShipmentStopEvent {
   occurredAt: number;
 }
 
+export interface ShipmentMoveSplit {
+  version: number;
+  moveId: string;
+  after: string;
+  locationId: string;
+  country: OperatingMarket;
+  timezone: string;
+  dropAt: number;
+  dropUntil?: number | null;
+  pickupAt: number;
+  pickupUntil?: number | null;
+  dropHandling: ShipmentStopHandling;
+  pickupHandling: ShipmentStopHandling;
+}
+
+export interface ShipmentMoveRejoin {
+  version: number;
+  moveId: string;
+}
+
 export interface ShipmentCompletion {
   version: number;
   deliveredAt: number;
@@ -4644,11 +4978,16 @@ export interface ShipmentFormulaRate {
   country: OperatingMarket;
   distance: ShipmentDistance;
   inputs?: Array<FormulaInput>;
+  supplement?: FormulaSupplement;
+}
+
+export interface ShipmentManualRateCharges {
+  freight: Money;
 }
 
 export interface ShipmentManualRate {
   version: number;
-  charges: ShipmentCharges;
+  charges: ShipmentManualRateCharges;
   overrideReason?: string;
 }
 

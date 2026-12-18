@@ -43,6 +43,9 @@ import type {
   RecordStatus,
   TractorFuel,
   UnitStatus,
+  ShipmentAccessorialMethod,
+  FormulaVersionLabel,
+  ShipmentBolMode,
   ShipmentLifecycleStatus,
   ShipmentDisplayStatus,
   ShipmentProgressStatus,
@@ -64,6 +67,7 @@ import type {
   ShipmentStopType,
   ShipmentStopSchedule,
   ShipmentStopHandling,
+  ShipmentAccessorialUnit,
   ShipmentRatingStatus,
   ShipmentRatingSource,
   ShipmentStopEventType,
@@ -225,6 +229,7 @@ import type {
   HazardousMaterialChange,
   HazardousMaterialChanges,
   ListFleetCodesQuery,
+  Money,
   FleetCode,
   CursorFleetCodePage,
   FleetCodeDraft,
@@ -273,6 +278,18 @@ import type {
   TrailerReplacement,
   TrailerChange,
   TrailerChanges,
+  ListAccessorialChargesQuery,
+  AccessorialCharge,
+  CursorAccessorialChargePage,
+  AccessorialChargeDraft,
+  ListAccessorialChargeFacetsQuery,
+  ListAccessorialChargeOptionsQuery,
+  AccessorialChargeOption,
+  CursorAccessorialChargeOptionPage,
+  AccessorialChargeReplacement,
+  AccessorialChargePatch,
+  AccessorialChargeChange,
+  AccessorialChargeChanges,
   ListServiceTypesQuery,
   ServiceType,
   CursorServiceTypePage,
@@ -336,6 +353,8 @@ import type {
   ListFormulaLibraryVersionsQuery,
   RatingEntryRevision,
   RatingEntryVersions,
+  FormulaCoverage,
+  FormulaTraceEvent,
   RatingReference,
   FormulaInputDescriptorFieldsItem,
   FormulaInputDescriptor,
@@ -344,7 +363,6 @@ import type {
   FormulaDeclaration,
   FormulaDiagnostic,
   FormulaTestResult,
-  Money,
   FormulaPreviewLine,
   FormulaPreview,
   FormulaInput,
@@ -353,6 +371,7 @@ import type {
   ListRateMatrixFacetsQuery,
   ListRateMatrixVersionsQuery,
   ListFormulaTemplatesQuery,
+  FormulaActivation,
   FormulaTemplateSummary,
   CursorFormulaTemplatePage,
   ListFormulaTemplateFacetsQuery,
@@ -363,8 +382,17 @@ import type {
   ListFormulaReferencesQuery,
   FormulaReferencesItemsItem,
   FormulaReferences,
+  FormulaHoliday,
+  FormulaAccessorial,
+  FormulaCommodity,
+  FormulaSupplement,
   FormulaPreviewRequest,
+  FormulaBacktestRow,
+  FormulaBacktest,
+  FormulaBacktestRequest,
   FormulaEvaluation,
+  ShipmentWeight,
+  ShipmentControl,
   ListShipmentsQuery,
   ShipmentSummary,
   CursorShipmentPage,
@@ -372,10 +400,10 @@ import type {
   ShipmentOperatingContext,
   ShipmentDistance,
   ShipmentJurisdictionDistance,
-  ShipmentWeight,
   ShipmentTemperature,
   ShipmentStop,
   ShipmentMove,
+  ShipmentAccessorial,
   ShipmentLength,
   ShipmentDimensions,
   ShipmentTemperatureRange,
@@ -405,8 +433,11 @@ import type {
   ShipmentVersion,
   ShipmentCancellationRequest,
   ShipmentStopEvent,
+  ShipmentMoveSplit,
+  ShipmentMoveRejoin,
   ShipmentCompletion,
   ShipmentFormulaRate,
+  ShipmentManualRateCharges,
   ShipmentManualRate,
   ListShipmentTypesQuery,
   ShipmentTypeSummary,
@@ -1300,6 +1331,58 @@ export class TrailersApi {
   }
 }
 
+export class AccessorialChargesApi {
+  constructor(private readonly transport: Transport) {}
+  /** List accessorial charges (accessorial_charge:read) */
+  list(query: ListAccessorialChargesQuery = {}, options?: RequestOptions): Promise<CursorAccessorialChargePage> {
+    return this.transport.call("GET", `/api/v1/tms/accessorial-charges`, query, undefined, false, options);
+  }
+  async *listPages(query: ListAccessorialChargesQuery = {}, options?: RequestOptions): AsyncGenerator<CursorAccessorialChargePage> {
+    let after = query.after;
+    do {
+      const page = await this.list({ ...query, after }, options);
+      yield page;
+      after = page.endCursor || undefined;
+    } while (after);
+  }
+  /** Add an accessorial charge (accessorial_charge:create) */
+  create(body: AccessorialChargeDraft, options?: RequestOptions): Promise<AccessorialCharge> {
+    return this.transport.call("POST", `/api/v1/tms/accessorial-charges`, undefined, body, true, options);
+  }
+  /** Count accessorial charges by value (accessorial_charge:read) */
+  listFacets(query: ListAccessorialChargeFacetsQuery, options?: RequestOptions): Promise<ListFacets> {
+    return this.transport.call("GET", `/api/v1/tms/accessorial-charges/facets`, query, undefined, false, options);
+  }
+  /** Pick an accessorial charge (accessorial_charge:read) */
+  listOptions(query: ListAccessorialChargeOptionsQuery = {}, options?: RequestOptions): Promise<CursorAccessorialChargeOptionPage> {
+    return this.transport.call("GET", `/api/v1/tms/accessorial-charges/select-options`, query, undefined, false, options);
+  }
+  async *listOptionsPages(query: ListAccessorialChargeOptionsQuery = {}, options?: RequestOptions): AsyncGenerator<CursorAccessorialChargeOptionPage> {
+    let after = query.after;
+    do {
+      const page = await this.listOptions({ ...query, after }, options);
+      yield page;
+      after = page.endCursor || undefined;
+    } while (after);
+  }
+  /** Read an accessorial charge (accessorial_charge:read) */
+  get(accessorialChargeId: string, options?: RequestOptions): Promise<AccessorialCharge> {
+    return this.transport.call("GET", `/api/v1/tms/accessorial-charges/${segment(accessorialChargeId)}`, undefined, undefined, false, options);
+  }
+  /** Replace an accessorial charge (accessorial_charge:update) */
+  replace(accessorialChargeId: string, body: AccessorialChargeReplacement, options?: RequestOptions): Promise<AccessorialCharge> {
+    return this.transport.call("PUT", `/api/v1/tms/accessorial-charges/${segment(accessorialChargeId)}`, undefined, body, true, options);
+  }
+  /** Change an accessorial charge (accessorial_charge:update) */
+  update(accessorialChargeId: string, body: AccessorialChargePatch, options?: RequestOptions): Promise<AccessorialCharge> {
+    return this.transport.call("PATCH", `/api/v1/tms/accessorial-charges/${segment(accessorialChargeId)}`, undefined, body, true, options);
+  }
+  /** Edit accessorial charges (accessorial_charge:update) */
+  updateMany(body: AccessorialChargeChanges, options?: RequestOptions): Promise<CursorAccessorialChargePage> {
+    return this.transport.call("POST", `/api/v1/tms/accessorial-charges/bulk-update`, undefined, body, true, options);
+  }
+}
+
 export class ServiceTypesApi {
   constructor(private readonly transport: Transport) {}
   /** List service types (service_type:read) */
@@ -1542,9 +1625,21 @@ export class FormulaTemplatesApi {
   preview(body: FormulaPreviewRequest, options?: RequestOptions): Promise<FormulaPreview> {
     return this.transport.call("POST", `/api/v1/tms/formula-templates/preview`, undefined, body, true, options);
   }
+  /** Compare a draft or an approved revision with recorded shipment freight (formula_template:read) */
+  backtest(formulaTemplateId: string, body: FormulaBacktestRequest, options?: RequestOptions): Promise<FormulaBacktest> {
+    return this.transport.call("POST", `/api/v1/tms/formula-templates/${segment(formulaTemplateId)}/backtest`, undefined, body, true, options);
+  }
   /** Evaluate the active revision at the expected revision number (formula_template:read) */
   evaluate(formulaTemplateId: string, body: FormulaEvaluation, options?: RequestOptions): Promise<FormulaPreview> {
     return this.transport.call("POST", `/api/v1/tms/formula-templates/${segment(formulaTemplateId)}/evaluate`, undefined, body, true, options);
+  }
+}
+
+export class ShipmentControlsApi {
+  constructor(private readonly transport: Transport) {}
+  /** Read the shipment controls (shipment_control:read) */
+  get(options?: RequestOptions): Promise<ShipmentControl> {
+    return this.transport.call("GET", `/api/v1/tms/shipment-controls`, undefined, undefined, false, options);
   }
 }
 
@@ -1566,7 +1661,7 @@ export class ShipmentsApi {
   create(body: ShipmentDraft, options?: RequestOptions): Promise<Shipment> {
     return this.transport.call("POST", `/api/v1/tms/shipments`, undefined, body, true, options);
   }
-  /** Check for a bill of lading on a non-canceled shipment (shipment:read) */
+  /** Check whether a non-canceled shipment already uses a bill of lading (shipment:read) */
   checkBol(query: CheckShipmentBolQuery, options?: RequestOptions): Promise<ShipmentBolCheck> {
     return this.transport.call("GET", `/api/v1/tms/shipments/check-bol`, query, undefined, false, options);
   }
@@ -1601,6 +1696,14 @@ export class ShipmentsApi {
   /** Record an arrival or departure at the next active stop (shipment:update) */
   recordStopEvent(shipmentId: string, body: ShipmentStopEvent, options?: RequestOptions): Promise<Shipment> {
     return this.transport.call("POST", `/api/v1/tms/shipments/${segment(shipmentId)}/stop-events`, undefined, body, true, options);
+  }
+  /** Split a move at a relay point (shipment:update) */
+  splitMove(shipmentId: string, body: ShipmentMoveSplit, options?: RequestOptions): Promise<Shipment> {
+    return this.transport.call("POST", `/api/v1/tms/shipments/${segment(shipmentId)}/splits`, undefined, body, true, options);
+  }
+  /** Rejoin a move with the move after it (shipment:update) */
+  rejoinMoves(shipmentId: string, body: ShipmentMoveRejoin, options?: RequestOptions): Promise<Shipment> {
+    return this.transport.call("POST", `/api/v1/tms/shipments/${segment(shipmentId)}/rejoins`, undefined, body, true, options);
   }
   /** Complete an in-transit shipment (shipment:update) */
   complete(shipmentId: string, body: ShipmentCompletion, options?: RequestOptions): Promise<Shipment> {
@@ -1964,12 +2067,14 @@ export class Trenova {
   readonly equipmentTypes: EquipmentTypesApi;
   readonly tractors: TractorsApi;
   readonly trailers: TrailersApi;
+  readonly accessorialCharges: AccessorialChargesApi;
   readonly serviceTypes: ServiceTypesApi;
   readonly workers: WorkersApi;
   readonly dispatch: DispatchApi;
   readonly formulaLibraries: FormulaLibrariesApi;
   readonly rateMatrices: RateMatricesApi;
   readonly formulaTemplates: FormulaTemplatesApi;
+  readonly shipmentControls: ShipmentControlsApi;
   readonly shipments: ShipmentsApi;
   readonly shipmentTypes: ShipmentTypesApi;
   readonly tagGroups: TagGroupsApi;
@@ -2005,12 +2110,14 @@ export class Trenova {
     this.equipmentTypes = new EquipmentTypesApi(transport);
     this.tractors = new TractorsApi(transport);
     this.trailers = new TrailersApi(transport);
+    this.accessorialCharges = new AccessorialChargesApi(transport);
     this.serviceTypes = new ServiceTypesApi(transport);
     this.workers = new WorkersApi(transport);
     this.dispatch = new DispatchApi(transport);
     this.formulaLibraries = new FormulaLibrariesApi(transport);
     this.rateMatrices = new RateMatricesApi(transport);
     this.formulaTemplates = new FormulaTemplatesApi(transport);
+    this.shipmentControls = new ShipmentControlsApi(transport);
     this.shipments = new ShipmentsApi(transport);
     this.shipmentTypes = new ShipmentTypesApi(transport);
     this.tagGroups = new TagGroupsApi(transport);
